@@ -6,8 +6,8 @@ module RedmineSubtaskListAccordion
 
       def self.prepended(base)
         base.class_eval do
-          if defined? safe_attributes
-            safe_attributes :subtasks_default_expand_limit_upper
+          if respond_to?(:safe_attributes)
+            safe_attributes 'subtasks_default_expand_limit_upper'
           end
         end
       end

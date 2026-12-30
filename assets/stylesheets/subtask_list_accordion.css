@@ -9,61 +9,47 @@
 }
 
 .accordion_control a {
-  background-position: 5px 50%;
-  background-repeat: no-repeat;
-  padding-bottom: 3px;
-  padding-left: 20px;
-  padding-top: 2px;
+  display: inline-block;
+  padding: 2px 5px;
 }
 
-.accordion_control a.subtask_all_expand {
-  background-image: url(../../../images/arrow_down.png);
+.accordion_control a::before,
+#context-menu .subtask_list_accordion .icon-arrow-expanded::before,
+#context-menu .subtask_list_accordion .icon-arrow-collapsed::before {
+  display: inline-block;
+  width: 16px;
 }
 
-.accordion_control a.subtask_all_collapse {
-  background-image: url(../../../images/arrow_right.png);
+.accordion_control a.subtask_all_expand::before,
+#context-menu .subtask_list_accordion .icon-arrow-expanded::before {
+  content: '\25be';
 }
 
-tr.issue.idnt td.subject {background: none;}
-tr.issue.idnt-1 td.subject {padding-left: 18px;}
-tr.issue.idnt-2 td.subject {padding-left: 34px;}
-tr.issue.idnt-3 td.subject {padding-left: 50px;}
-tr.issue.idnt-4 td.subject {padding-left: 66px;}
-tr.issue.idnt-5 td.subject {padding-left: 82px;}
-tr.issue.idnt-6 td.subject {padding-left: 98px;}
-tr.issue.idnt-7 td.subject {padding-left: 114px;}
-tr.issue.idnt-8 td.subject {padding-left: 130px;}
-tr.issue.idnt-9 td.subject {padding-left: 146px;}
-
-tr.issue:not(.idnt):not(.haschild) td.subject a {
-  margin-left: 16px;
+.accordion_control a.subtask_all_collapse::before,
+#context-menu .subtask_list_accordion .icon-arrow-collapsed::before {
+  content: '\25b8';
 }
 
-tr.issue.idnt:not(.haschild) td.subject a {
-  margin-left: 16px;
+#issue_tree tr.issue td.subject {
+  background: none;
+  padding-left: calc(2px + 16px * var(--sla-level, 0));
 }
 
-tr.issue.haschild > td.subject > span.treearrow {
+#issue_tree tr.issue:not(.haschild) td.subject {
+  padding-left: calc(18px + 16px * var(--sla-level, 0));
+}
+
+#issue_tree tr.issue.haschild > td.subject > span.treearrow {
+  display: inline-block;
+  width: 16px;
   cursor: pointer;
-  padding-left: 16px;
+  text-align: center;
 }
 
-tr.issue.haschild.collapse > td.subject > span.treearrow {
-  background: url(../../../images/arrow_right.png) no-repeat 2px 50%;
+#issue_tree tr.issue.haschild.collapse > td.subject > span.treearrow::before {
+  content: '\25b8';
 }
 
-tr.issue.haschild.expand > td.subject > span.treearrow {
-  background: url(../../../images/arrow_down.png) no-repeat 2px 50%;
-}
-
-.icon-arrow-expanded {
-  background-position: 5px 50%;
-  background-image: url(../../../images/arrow_down.png);
-  background-repeat: no-repeat;
-}
-
-.icon-arrow-collapsed {
-  background-position: 5px 50%;
-  background-image: url(../../../images/arrow_right.png);
-  background-repeat: no-repeat;
+#issue_tree tr.issue.haschild.expand > td.subject > span.treearrow::before {
+  content: '\25be';
 }

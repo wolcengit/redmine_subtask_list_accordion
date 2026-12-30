@@ -1,7 +1,8 @@
 <% if sla_has_grandson_issues?(@issue) %>
   <%= content_for :header_tags do
     stylesheet_link_tag(sla_use_css, :plugin => "redmine_subtask_list_accordion") +
-    javascript_include_tag("subtask_list_accordion" + (subtask_tree_client_processing? ? "_client" : ""), :plugin => "redmine_subtask_list_accordion")
+    javascript_include_tag("subtask_list_accordion", :plugin => "redmine_subtask_list_accordion") +
+    (subtask_tree_client_processing? ? javascript_include_tag("subtask_list_accordion_client", :plugin => "redmine_subtask_list_accordion") : ''.html_safe)
   end %>
   <div class="accordion_control contextual">
     <a href="javascript:void(0)" class="subtask_all_expand"><%= l(:list_all_expand) %></a>
@@ -17,22 +18,15 @@
   //control context-menu of this plugin 
   $(document).ready(function(){
     //wrap contextMenuShow
-    var _contextMenuShow = contextMenuShow;
-    isHideMenuSla = false;
-    contextMenuShow = function(event){
-      if ($(event.target).parents("div[id='relations']").size() == 1 || !$("table.list > tbody > tr").is(".idnt-1"))
-      {
-        //hide this plugin menu
-        isHideMenuSla = true;
-      }
-      _contextMenuShow(event);
-    }
+    if (typeof window.contextMenuShow !== 'function') return;
+    var originalContextMenuShow = window.contextMenuShow;
+    var hideAccordionMenu = true;
+    window.contextMenuShow = function(event){
+      hideAccordionMenu = !$(event.target).closest('#issue_tree tr.issue[rank]').length;
+      return originalContextMenuShow.apply(this, arguments);
+    };
     $(document).ajaxComplete(function(){
-      if (isHideMenuSla)
-      {
-        $("#context-menu > ul > li.subtask_list_accordion").css("display", "none");
-        isHideMenuSla = false;
-      }
+      $('#context-menu > ul > li.subtask_list_accordion').toggle(!hideAccordionMenu);
     });
   });
 </script>

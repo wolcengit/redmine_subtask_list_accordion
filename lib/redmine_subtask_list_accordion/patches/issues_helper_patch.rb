@@ -3,21 +3,45 @@ require_dependency("issues_helper")
 module RedmineSubtaskListAccordion
   module Patches
     module IssuesHelperPatch
-      extend ActiveSupport::Concern
-
-      #wrap original method
-      included do
-        alias_method :render_descendants_tree_original, :render_descendants_tree
-        alias_method :render_descendants_tree, :switch_render_descendants_tree
+      def render_descendants_tree(issue)
+        if sla_has_grandson_issues?(issue) &&  !subtask_tree_client_processing?
+          if Redmine::VERSION.to_a.first >= 6
+            sla_decorate_descendants_tree(super, expand_tree_at_first?(issue))
+          else
+            render_descendants_tree_accordion(issue)
+          end
+        else
+          super
+        end
       end
 
-      #switch by enable condition
-      def switch_render_descendants_tree(issue)
-        if sla_has_grandson_issues?(issue) &&  !subtask_tree_client_processing?
-          render_descendants_tree_accordion(issue)
-        else
-          render_descendants_tree_original(issue)
+      def sla_decorate_descendants_tree(html, expanded)
+        require 'nokogiri'
+        fragment = Nokogiri::HTML.fragment(html)
+        rows = fragment.css('tr.issue')
+        parents = []
+
+        rows.each_with_index do |row, index|
+          level = row['class'][/\bidnt-(\d+)\b/, 1].to_i
+          parents.pop['ce'] = (index - 1).to_s while parents.any? && parents.last['rank'].to_i >= level
+          row['rank'] = level.to_s
+          row['cs'] = (index + 1).to_s
+          row['ce'] = index.to_s
+          row['style'] = "#{row['style']} --sla-level: #{level};"
+          row['style'] += ' display: none;' if level > 0 && !expanded
+
+          if parents.any?
+            parent = parents.last
+            unless parent['class'].split.include?('haschild')
+              parent['class'] += expanded ? ' haschild expand' : ' haschild collapse'
+              parent.at_css('td.subject').prepend_child('<span class="treearrow"></span>')
+            end
+          end
+          parents << row
         end
+
+        parents.pop['ce'] = (rows.length - 1).to_s while parents.any?
+        fragment.to_html.html_safe
       end
 
       # add method to IssuesHelper
@@ -77,7 +101,8 @@ module RedmineSubtaskListAccordion
       end
 
       def subtask_tree_client_processing?
-        return !Setting.plugin_redmine_subtask_list_accordion['enable_server_scripting_mode']
+        value = Setting.plugin_redmine_subtask_list_accordion['enable_server_scripting_mode']
+        !%w[true 1].include?(value.to_s)
       end
 
       def subtask_list_accordion_tree_render_32?
